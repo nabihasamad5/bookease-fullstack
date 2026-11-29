@@ -6,6 +6,11 @@ const { notFound, errorHandler } = require('./middleware/errorMiddleware');
 
 connectDB();
 const app = express();
+app.use(async (req, res, next) => {
+  const conn = await connectDB();
+  if (!conn) return res.status(500).json({ success: false, message: 'Database connection failed' });
+  next();
+});
 
 const origins = (process.env.CLIENT_URL || 'http://localhost:5173').split(',');
 app.use(cors({ origin: origins }));
